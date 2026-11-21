@@ -1,6 +1,3 @@
-Sure — here is a polished README in proper GitHub README format.
-
-```md
 # AI Stock Analysis Assistant
 
 AI Stock Analysis Assistant is a full-stack web application that helps users ask questions about the stock market and receive quick insights. It also provides investment recommendations based on a user’s budget and investment timeframe.

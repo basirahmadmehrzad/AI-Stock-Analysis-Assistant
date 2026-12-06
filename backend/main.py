@@ -52,7 +52,7 @@ app.add_middleware(
 )
 
 # The AI model (Llama 3.3 running on Groq)
-model = ChatGroq(model="llama-3.3-70b-versatile", api_key=GROQ_API_KEY)
+model = ChatGroq(model="openai/gpt-oss-120b", api_key=GROQ_API_KEY)
 
 # Stores each chat's history in memory, keyed by thread id
 checkpointer = InMemorySaver()

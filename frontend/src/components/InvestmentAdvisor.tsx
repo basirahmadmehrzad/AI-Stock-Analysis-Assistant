@@ -15,6 +15,7 @@ interface InvestmentRecommendation {
     bestFor: string
   }>
   summary: string
+  fallback?: boolean // FIX: the backend sets this to true when the answer is only a generic example
 }
 
 export default function InvestmentAdvisor() {
@@ -54,7 +55,7 @@ export default function InvestmentAdvisor() {
       <div className="advisor-form-section">
         <h2>💰 Investment Advisor</h2>
         <p>Tell us about your investment goals, and we'll recommend stocks and brokers tailored to you.</p>
-        
+
         <form onSubmit={handleSubmit} className="advisor-form">
           <div className="form-group">
             <label htmlFor="budget">Investment Budget ($)</label>
@@ -97,10 +98,18 @@ export default function InvestmentAdvisor() {
 
       {recommendation && (
         <div className="advisor-results">
+          {/* FIX: tell the user when this is only a generic example portfolio */}
+          {recommendation.fallback && (
+            <div className="notice notice-warning">
+              The AI response could not be used, so this is a generic example portfolio.
+              Try again in a moment.
+            </div>
+          )}
+
           <div className="results-section">
             <h3>📈 Stock Recommendations</h3>
             <p className="section-summary">{recommendation.summary}</p>
-            
+
             <div className="stocks-grid">
               {recommendation.stocks.map((stock, idx) => (
                 <div key={idx} className="stock-card">
@@ -113,8 +122,8 @@ export default function InvestmentAdvisor() {
                   <p className="stock-name">{stock.name}</p>
                   <p className="stock-reasoning">{stock.reasoning}</p>
                   <div className="allocation-bar">
-                    <div 
-                      className="allocation-fill" 
+                    <div
+                      className="allocation-fill"
                       style={{ width: `${stock.allocation}%` }}
                     ></div>
                     <span className="allocation-label">{stock.allocation}%</span>
@@ -143,6 +152,12 @@ export default function InvestmentAdvisor() {
           </div>
         </div>
       )}
+
+      {/* FIX: disclaimer on the page where the recommendations appear */}
+      <p className="advisor-disclaimer">
+        For information only, not personal financial advice. Investing involves risk,
+        including loss of principal. Consult a licensed professional before acting.
+      </p>
     </div>
   )
 }

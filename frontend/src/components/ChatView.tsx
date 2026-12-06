@@ -18,6 +18,10 @@ export default function ChatView() {
   const [loading, setLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
+  // FIX: every chat gets its own id, so different visitors don't share one
+  // conversation on the backend (before it was always 'thread_1')
+  const threadId = useRef(crypto.randomUUID?.() ?? Date.now().toString())
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
@@ -44,13 +48,14 @@ export default function ChatView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: { content: trimmedInput, id: Date.now().toString(), role: 'user' },
-          threadId: 'thread_1',
+          threadId: threadId.current, // FIX: was 'thread_1'
           responseId: Date.now().toString()
         })
       })
 
-      if (!response.body) {
-        throw new Error('No response body')
+      // FIX: also treat an error status (like 500) as a failure
+      if (!response.ok || !response.body) {
+        throw new Error('Bad response from server')
       }
 
       const reader = response.body.getReader()
@@ -59,7 +64,9 @@ export default function ChatView() {
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
-        const chunk = decoder.decode(value)
+        // FIX: { stream: true } stops special characters from breaking
+        // when they are split across two chunks
+        const chunk = decoder.decode(value, { stream: true })
         setMessages(prev => {
           const updated = [...prev]
           updated[updated.length - 1] = {
@@ -69,7 +76,8 @@ export default function ChatView() {
           return updated
         })
       }
-    } catch (error) {
+    } catch {
+      // FIX: removed the unused "error" variable (the linter complained)
       setMessages(prev => {
         const updated = [...prev]
         updated[updated.length - 1] = {
